@@ -97,6 +97,15 @@ class MemristorWeights:
         self.level = np.clip(self.level + n_pulses, 0, self.max_level)
 
 
+def levels_word(n):
+    """Правильна форма слова після числа: 1 рівень, 4 рівні, 16 рівнів."""
+    if n % 10 == 1 and n % 100 != 11:
+        return 'рівень'
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return 'рівні'
+    return 'рівнів'
+
+
 def quantize(W, n_levels):
     """Округлює готові ваги до N рівнів у межах [-W_MAX, W_MAX]."""
     step = 2 * W_MAX / (n_levels - 1)
@@ -142,12 +151,12 @@ def main():
     ]
     level_list = [256, 64, 32, 16, 8, 4]
     for n in level_list:
-        variants.append((f'Мемристор, {n} рівнів', lambda W0, n=n: MemristorWeights(W0, n)))
+        variants.append((f'Мемристор, {n} {levels_word(n)}', lambda W0, n=n: MemristorWeights(W0, n)))
 
     # Навчання поза пристроєм: вчимо з ідеальними (обмеженими) вагами, потім записуємо в N рівнів
     offline_levels = [16, 8, 4]
     for n in offline_levels:
-        variants.append((f'Навчено ідеально, записано в {n} рівнів',
+        variants.append((f'Навчено ідеально, записано в {n} {levels_word(n)}',
                          lambda W0: IdealWeights(W0, bounded=True), n))
 
     print(f"Навчання: {len(data[2])} зображень, перевірка: {len(data[3])}, "
